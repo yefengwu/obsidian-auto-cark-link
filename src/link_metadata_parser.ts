@@ -63,11 +63,27 @@ export class LinkMetadataParser {
   }
 
   private async getFavicon(): Promise<string | undefined> {
-    const favicon = this.htmlDoc
-      .querySelector("link[rel='icon']")
-      ?.getAttr("href");
-    if (favicon) return await this.fixImageUrl(favicon);
-  }
+    // 定义一个包含常见 favicon 链接 rel 属性的选择器数组
+    const selectors = [
+      "link[rel='icon']",
+      "link[rel='shortcut icon']", // 包含常用的 'shortcut icon'
+      "link[rel='apple-touch-icon']", // 移动端使用的图标
+    ];
+
+    let faviconUrl: string | undefined;
+
+    for (const selector of selectors) {
+      const el = this.htmlDoc.querySelector(selector);
+      const href = el?.getAttr("href") ?? undefined;
+      if (href) { 
+				faviconUrl = href;
+				break;
+			}
+    }
+
+    // 如果找到 URL，则调用 fixImageUrl 进行修正和可用性检查
+    if (faviconUrl) return await this.fixImageUrl(faviconUrl);
+  }
 
   private async getImage(): Promise<string | undefined> {
     const ogImage = this.htmlDoc
